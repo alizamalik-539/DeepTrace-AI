@@ -1,272 +1,271 @@
-# DeepTrace-AI
+# 🔍 DeepTrace-AI
 
 **Enterprise-grade deepfake detection across image, video, and audio.**
 
+React Dashboard · FastAPI Gateway · Dockerized Detection Models · Ensemble Learning · REST API
 
+![Python](https://img.shields.io/badge/Python-3.9-blue)
+![Docker](https://img.shields.io/badge/Docker-Ready-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688)
+![React](https://img.shields.io/badge/React-Frontend-61DAFB)
+![License](https://img.shields.io/badge/License-MIT-yellow.svg)
+![Hugging Face](https://img.shields.io/badge/HuggingFace-Dataset-orange)
 
+**Overview · Features · Architecture · Models · Ensemble · Setup · API · Security**
 
-
-\
-
-
-> ### Does any of this actually work?
+> **Important**
 >
-> We ran 24 detectors against 411 AI generators to find out. They catch
-> **66.2% of fakes**, and only **7% of Sora video**.
+> DeepTrace-AI is a modular deepfake detection platform that combines multiple detection models through a centralized API gateway. Its detection results depend on the available models, evaluation data, and selected ensemble strategy. Model confidence scores should not be treated as guaranteed proof of authenticity or manipulation.
+
+---
+
+## 🌐 Overview
+
+DeepTrace-AI is a modular deepfake detection platform designed to identify AI-generated and manipulated media across images, videos, and audio.
+
+The platform integrates multiple detection models into a unified ensemble system. Each model runs inside its own Docker container, while a central FastAPI gateway manages requests, communicates with model services, and combines predictions.
+
+The system supports three ensemble strategies:
+
+- **Voting:** Combines predictions through majority voting.
+- **Average:** Calculates the mean of model probability scores.
+- **Stacking:** Uses a trained meta-learner to combine model outputs.
+
+The architecture makes it possible to integrate additional detection models without rebuilding the entire platform.
+
+> ### Does deepfake detection actually work?
 >
-> That work lives in [**deepsafe-bench**](https://github.com/deepsafehq/deepsafe-bench):
-> a benchmark, model zoo and adaptation toolkit, with the full results, the
-> evaluation corpus, and a `pip install` that reproduces every number without
-> a GPU.
+> The associated benchmark evaluates 24 detectors against 411 AI generators. The reported results show that detectors catch **66.2% of fakes**, but only **7% of Sora video**.
+>
+> The evaluation work is available through [deepsafe-bench](https://github.com/deepsafehq/deepsafe-bench), a separate benchmark, model zoo, and adaptation toolkit.
 >
 > ```bash
 > pip install deepsafe-bench
 > deepsafe eval --baseline ensemble --modality video
 > ```
 >
-> This repository is the original MIT-licensed detection platform, presented
-> here as **DeepTrace-AI**. `deepsafe-bench` is a separate, newer project
-> under a non-commercial licence.
+> **Project distinction:** DeepTrace-AI is the original MIT-licensed detection platform. `deepsafe-bench` is a separate project distributed under a non-commercial licence.
+
+## ✨ At a glance
+
+| Capability | Current implementation |
+|---|---|
+| Media detection | Image, video, and audio-oriented platform |
+| Detection architecture | Multiple independent model containers |
+| API gateway | FastAPI |
+| Frontend | React + Tailwind dashboard |
+| Model communication | HTTP endpoints |
+| Model health monitoring | `GET /health` |
+| Prediction endpoint | `POST /predict` |
+| Ensemble strategies | Voting, average, stacking |
+| Meta-learner | LightGBM, XGBoost, and other classifiers |
+| Model integration | SDK and automated model registration |
+| Deployment | Docker Compose |
+| Authentication | Registration and JWT login endpoints |
+| Dataset | Multimodal Hugging Face benchmark |
+| License | MIT |
+
+## 🚀 Core capabilities
+
+- 🖼️ **Image deepfake detection:** Integrates NPR Deepfake and UniversalFakeDetect.
+- 🎥 **Video deepfake detection:** Integrates Cross-Efficient Vision Transformer.
+- 🎧 **Multimodal platform:** Provides an architecture and benchmark covering images, audio, and video.
+- 🧠 **Ensemble intelligence:** Combines predictions through voting, averaging, or stacking.
+- 📊 **Confidence-based results:** Returns verdicts, confidence scores, and individual model predictions.
+- 🐳 **Containerized models:** Runs detection models independently using Docker.
+- 🔌 **Centralized API gateway:** Routes requests to registered model services.
+- 🧩 **Model integration SDK:** Provides shared serving functionality, health checks, lazy loading, and thread safety.
+- 🔄 **Automated retraining:** Generates model features and trains a meta-learner.
+- 🔐 **User authentication:** Provides registration, JWT login, and protected endpoints.
+- 📈 **Model monitoring:** Supports health checks for active model services.
+
+## 🖼️ Visual product tour
+
+### 📊 Detection dashboard
+
+The dashboard provides the main interface for interacting with the DeepTrace-AI detection platform.
+
+<div align="center">
+  <img src="docs/images/dashboard_1.png" alt="DeepTrace-AI Dashboard" width="90%">
+</div>
+
+### 🔐 Login interface
+
+<div align="center">
+  <img src="docs/images/login.png" alt="DeepTrace-AI Login" width="80%">
+</div>
+
+### 📁 Media analysis and results
+
+<div align="center">
+  <img src="docs/images/dashboard_2.png" alt="DeepTrace-AI Media Analysis" width="80%">
+  <img src="docs/images/dashboard_3.png" alt="DeepTrace-AI Detection Results" width="80%">
+</div>
 
 ---
 
-## Overview
+## 🏗️ System architecture
 
-DeepTrace-AI is a modular platform that combines multiple state-of-the-art deepfake detection models into a single ensemble system.
+DeepTrace-AI uses a microservice-oriented architecture in which detection models operate independently and communicate with a centralized FastAPI gateway.
 
-Each model runs in its own Docker container. A central API gateway orchestrates requests, dispatches them to model services, and fuses results using voting, averaging, or a trained stacking meta-learner.
+| Layer | Responsibility |
+|---|---|
+| React Dashboard | User interface, media submission, and result presentation |
+| Nginx | Serves the frontend and routes API requests |
+| FastAPI Gateway | Request handling, model orchestration, and ensemble logic |
+| Detection Containers | Execute individual image and video detection models |
+| Model SDK | Shared model interfaces, serving, and health checks |
+| Meta-Learner | Combines model outputs using trained classifiers |
+| Configuration | Stores model registrations and service information |
+| Docker Compose | Coordinates application and model services |
 
-**Add a new model in minutes and retrain the ensemble with one command.**
+### 🔄 Detection workflow
 
-\<div align="center">
-&#x20; \<img src="docs/images/dashboard_1.png" alt="DeepTrace-AI Dashboard" width="90%">
-\</div>
-
-## At a Glance
-
-| Component            | Details                     |
-| -------------------- | --------------------------- |
-| Project              | DeepTrace-AI                |
-| Purpose              | Deepfake detection          |
-| Supported modalities | Image, video, audio         |
-| Backend              | FastAPI                     |
-| Frontend             | React + Tailwind            |
-| Model deployment     | Docker                      |
-| Ensemble methods     | Voting, averaging, stacking |
-| Model communication  | HTTP API                    |
-| License              | MIT                         |
-
----
-
-## Architecture
-
-```mermaid
-graph TD
-    Browser["Browser :8888"] --> Nginx["Nginx + React SPA"]
-    Nginx -->|"/api/*"| Gateway["FastAPI Gateway :8000"]
-
-    Gateway --> NPR["NPR :5001<br/>(Image)"]
-    Gateway --> UFD["UniversalFakeDetect :5004<br/>(Image)"]
-    Gateway --> CEV["CrossEfficientViT :7001<br/>(Video)"]
-
-    NPR --> Ensemble["Meta-Learner<br/>(Stacking / Voting / Average)"]
-    UFD --> Ensemble
-    CEV --> Ensemble
-
-    Ensemble --> Verdict["Verdict + Confidence"]
+```text
+       User submits media
+               │
+               ▼
+       React Dashboard
+               │
+               ▼
+          Nginx Server
+               │
+               ▼
+       FastAPI API Gateway
+               │
+        Model Configuration
+               │
+       ┌───────┼────────┐
+       ▼       ▼        ▼
+      NPR     UFD      CEV
+       │       │        │
+       └───────┼────────┘
+               ▼
+        Ensemble System
+               │
+      ┌────────┼────────┐
+      ▼        ▼        ▼
+    Voting  Average  Stacking
+      │        │        │
+      └────────┼────────┘
+               ▼
+       Verdict + Confidence
+               │
+               ▼
+        Dashboard / API
 ```
 
-### How It Works
+### 🧠 Model service lifecycle
 
-1. A user submits media through the web dashboard or API.
-2. The Nginx server routes API requests to the FastAPI gateway.
-3. The gateway reads model registrations from the configuration file.
-4. Requests are dispatched to the corresponding model containers.
-5. The ensemble combines model predictions using the selected fusion strategy.
-6. The system returns a verdict, confidence score, and individual model results.
+Every registered detection model exposes two standard endpoints:
 
-Every model container exposes two endpoints:
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | Checks whether the model service is healthy |
+| `POST /predict` | Receives input and returns a prediction |
 
-- `GET /health` — Checks model service health.
-- `POST /predict` — Runs model inference.
-
-The gateway handles model communication and ensemble orchestration.
+The gateway reads the model registry from `config/deepsafe_config.json` and coordinates communication with the registered services.
 
 ---
 
-## Quick Start
-
-### Prerequisites
-
-- Docker
-- Git
-- Python 3.9
-
-### Installation
-
-```bash
-git clone https://github.com/siddharthksah/DeepSafe.git
-cd DeepSafe
-make start
-```
-
-### Access the Application
-
-| URL                                                      | Description                 |
-| -------------------------------------------------------- | --------------------------- |
-| [http://localhost:8888](http://localhost:8888)           | Web dashboard               |
-| [http://localhost:8000/docs](http://localhost:8000/docs) | API documentation (Swagger) |
-
----
-
-## Active Detection Models
+## 🧩 Active detection models
 
 DeepTrace-AI currently integrates the following detection models:
 
-| Model                   | Type  | Port | Description                                              | Source                                                                                                                                                                |
-| ----------------------- | ----- | ---: | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **NPR Deepfake**        | Image | 5001 | Neural Pattern Recognition for subtle artifact detection | [Paper](https://arxiv.org/abs/2310.14036) / [GitHub](https://github.com/chuangchuangtan/NPR-DeepfakeDetection)                                                        |
-| **UniversalFakeDetect** | Image | 5004 | CLIP-based detector that generalizes across generators   | [Paper](https://arxiv.org/abs/2302.10174) / [GitHub](https://github.com/WisconsinAIVision/UniversalFakeDetect)                                                        |
-| **Cross-Efficient ViT** | Video | 7001 | EfficientNet + Vision Transformer for video analysis     | [Paper](https://arxiv.org/abs/2107.02612) / [GitHub](https://github.com/davide-coccomini/Combining-EfficientNet-and-Vision-Transformers-for-Video-Deepfake-Detection) |
+| Model | Modality | Port | Detection approach |
+|---|---|---:|---|
+| **NPR Deepfake** | Image | 5001 | Neural Pattern Recognition for subtle artifact detection |
+| **UniversalFakeDetect** | Image | 5004 | CLIP-based detector designed to generalize across generators |
+| **Cross-Efficient ViT** | Video | 7001 | Combines EfficientNet and Vision Transformer architectures |
 
-All model weights are mirrored on [Hugging Face](https://huggingface.co/siddharthksah/deepsafe-weights) for resilience.
+### 📚 Research and model references
 
----
+**NPR Deepfake**
 
-## Ensemble Methods
+- Paper: [Neural Pattern Recognition](https://arxiv.org/abs/2310.14036)
+- Source: [NPR-DeepfakeDetection](https://github.com/chuangchuangtan/NPR-DeepfakeDetection)
 
-The API gateway supports three prediction-fusion strategies:
+**UniversalFakeDetect**
 
-| Method       | How It Works                                                            |
-| ------------ | ----------------------------------------------------------------------- |
-| **Voting**   | Uses majority voting across model predictions.                          |
-| **Average**  | Calculates the mean of model probability scores.                        |
-| **Stacking** | Uses a trained meta-learner (LightGBM, XGBoost, etc.) on model outputs. |
+- Paper: [Towards Universal Fake Image Detectors](https://arxiv.org/abs/2302.10174)
+- Source: [UniversalFakeDetect](https://github.com/WisconsinAIVision/UniversalFakeDetect)
 
-Stacking uses pre-trained artifacts stored in:
+**Cross-Efficient ViT**
+
+- Paper: [Combining EfficientNet and Vision Transformers for Video Deepfake Detection](https://arxiv.org/abs/2107.02612)
+- Source: [Cross-Efficient ViT](https://github.com/davide-coccomini/Combining-EfficientNet-and-Vision-Transformers-for-Video-Deepfake-Detection)
+
+All model weights are mirrored on [Hugging Face](https://huggingface.co/siddharthksah/deepsafe-weights).
+
+## 🧠 Ensemble methods
+
+The API gateway supports three strategies for combining model predictions.
+
+| Method | How it works |
+|---|---|
+| **Voting** | Selects the majority prediction across active models |
+| **Average** | Calculates the mean of model probability scores |
+| **Stacking** | Uses a trained meta-learner to combine model outputs |
+
+### Stacking architecture
+
+The stacking approach uses pre-trained artifacts stored in:
 
 ```text
 api/meta_model_artifacts/
 ```
 
-Retrain the ensemble whenever needed:
+The retraining pipeline can train and select a suitable classifier from eight algorithms:
+
+1. Logistic Regression
+2. Random Forest
+3. Gradient Boosting Machine
+4. Support Vector Machine
+5. K-Nearest Neighbors
+6. Naive Bayes
+7. XGBoost
+8. LightGBM
+
+### Retrain the ensemble
 
 ```bash
+# Run the full training pipeline
 make retrain MEDIA_TYPE=image
-```
 
----
-
-## Adding a New Detection Model
-
-DeepTrace-AI includes an SDK that handles:
-
-- HTTP serving
-- Health checks
-- Lazy loading
-- Thread safety
-
-This allows developers to focus on implementing inference logic instead of building the serving infrastructure.
-
-### Automated Model Registration
-
-```bash
-# Register a model and generate its scaffold
-make add-model NAME=my_detector MEDIA_TYPE=image PORT=5008
-
-# Implement inference logic
-# models/image/my_detector/detector.py
-
-# Build and start services
-make start
-
-# Retrain the ensemble
-make retrain MEDIA_TYPE=image
-```
-
-### Example Model Implementation
-
-```python
-# models/image/my_detector/detector.py
-
-import torch
-from deepsafe_sdk import ImageModel, PredictionResult
-
-class MyDetector(ImageModel):
-    def load(self):
-        self.model = torch.load(self.weights_path("weights/model.pth"))
-        self.model.eval()
-
-    def predict(self, input_data: str, threshold: float) -> PredictionResult:
-        image = self.decode_image(input_data)
-        prob = self.run_inference(image)
-        return self.make_result(probability=prob, threshold=threshold)
-```
-
-For the complete integration guide, see [docs/adding-a-model.md](docs/adding-a-model.md).
-
----
-
-## Retraining the Ensemble
-
-After adding or removing models, retrain the stacking meta-learner.
-
-### Full Training Pipeline
-
-```bash
-make retrain MEDIA_TYPE=image
-```
-
-### Hyperparameter Optimization with Optuna
-
-```bash
+# Optimize hyperparameters using Optuna
 make retrain MEDIA_TYPE=image OPTIMIZER=optuna TRIALS=100
-```
 
-### Retrain Using Existing Features
-
-```bash
+# Retrain using existing features
 make eval MEDIA_TYPE=image
 ```
 
-### Training Pipeline
-
-The pipeline:
-
-1. Health-checks all active models.
-2. Generates a feature matrix using the benchmark dataset.
-3. Trains eight classifiers:
-   - Logistic Regression
-   - Random Forest
-   - Gradient Boosting Machine
-   - Support Vector Machine
-   - K-Nearest Neighbors
-   - Naive Bayes
-   - XGBoost
-   - LightGBM
-4. Selects and deploys the best-performing classifier.
-
-The benchmark dataset is available on [Hugging Face](https://huggingface.co/datasets/siddharthksah/DeepSafe-benchmark).
+The pipeline health-checks active models, generates a feature matrix from the benchmark dataset, trains classifiers, and deploys the best-performing model.
 
 ---
 
-## Benchmark Dataset
+## 🧾 Benchmark dataset
 
-A balanced multimodal benchmark is available on [Hugging Face](https://huggingface.co/datasets/siddharthksah/DeepSafe-benchmark).
+DeepTrace-AI is associated with a balanced multimodal benchmark dataset available on [Hugging Face](https://huggingface.co/datasets/siddharthksah/DeepSafe-benchmark).
 
-| Modality |  Real |  Fake | Total | Generators                                                                                                  |
-| -------- | ----: | ----: | ----: | ----------------------------------------------------------------------------------------------------------- |
-| Images   | 2,000 | 2,000 | 4,000 | DALL-E 2/3, Midjourney v5/6/7, Stable Diffusion 1.x/2/3/XL, Flux, GPT Image, Grok, Imagen 3/4, and 20+ more |
-| Audio    | 1,000 | 1,000 | 2,000 | HiFiGAN, MelGAN, WaveGlow, Tacotron, ASVspoof attacks, Neural Codec, and 20+ more                           |
-| Video    |   100 |   100 |   200 | Sora, Gen-2, Moonvalley, LaVie, ModelScope, LAVDF manipulations, and 10+ more                               |
+| Modality | Real | Fake | Total | Generator coverage |
+|---|---:|---:|---:|---|
+| Images | 2,000 | 2,000 | 4,000 | DALL-E 2/3, Midjourney v5/6/7, Stable Diffusion, Flux, GPT Image, Grok, Imagen 3/4, and 20+ more |
+| Audio | 1,000 | 1,000 | 2,000 | HiFiGAN, MelGAN, WaveGlow, Tacotron, ASVspoof attacks, Neural Codec, and 20+ more |
+| Video | 100 | 100 | 200 | Sora, Gen-2, Moonvalley, LaVie, ModelScope, LAVDF manipulations, and 10+ more |
+
+The benchmark provides evaluation data for comparing detection approaches across different media types and AI generators.
 
 ---
 
-## API Reference
+## 📡 API reference
 
-DeepTrace-AI exposes REST API endpoints for media prediction, file-based detection, and authentication.
+The FastAPI gateway provides endpoints for prediction, file-based detection, and authentication.
 
-### 1. Predict Using JSON
+API documentation is available through Swagger:
+
+`http://localhost:8000/docs`
+
+### 1. Predict using JSON
 
 ```bash
 curl -X POST http://localhost:8000/predict \
@@ -274,7 +273,7 @@ curl -X POST http://localhost:8000/predict \
   -d '{"media_type": "image", "image_data": "<base64>", "ensemble_method": "voting"}'
 ```
 
-### 2. Detect Using File Upload
+### 2. Detect using file upload
 
 ```bash
 curl -X POST http://localhost:8000/detect \
@@ -282,7 +281,7 @@ curl -X POST http://localhost:8000/detect \
   -F "ensemble_method=stacking"
 ```
 
-### 3. Example Response
+### 3. Example response
 
 ```json
 {
@@ -319,7 +318,7 @@ curl -X POST http://localhost:8000/token \
   -d "username=user&password=pass"
 ```
 
-**Use the token for protected endpoints:**
+**Access protected endpoints:**
 
 ```bash
 curl -H "Authorization: Bearer <token>" \
@@ -330,30 +329,33 @@ Protected endpoints include `/history` and `/users/me`.
 
 ---
 
-## Available Commands
+## 🧰 Technology stack
 
-| Command          | Description                       |
-| ---------------- | --------------------------------- |
-| `make help`      | Show all available commands       |
-| `make start`     | Start all services                |
-| `make stop`      | Stop all services                 |
-| `make health`    | Check model service health        |
-| `make test`      | Run system tests                  |
-| `make lint`      | Run linters (Black + Flake8)      |
-| `make add-model` | Register a new detection model    |
-| `make retrain`   | Retrain the ensemble meta-learner |
-| `make eval`      | Retrain using existing features   |
-| `make clean`     | Remove containers and caches      |
+| Area | Technology |
+|---|---|
+| Backend | Python, FastAPI |
+| Frontend | React, Tailwind CSS |
+| Web server | Nginx |
+| Model deployment | Docker, Docker Compose |
+| Model SDK | Custom DeepTrace model SDK |
+| Image detection | NPR Deepfake, UniversalFakeDetect |
+| Video detection | Cross-Efficient ViT |
+| Machine learning | LightGBM, XGBoost, Scikit-learn classifiers |
+| Deep learning | PyTorch |
+| API communication | HTTP, REST |
+| Authentication | JWT |
+| Dataset hosting | Hugging Face |
+| Development automation | Makefile |
 
 ---
 
-## Project Structure
+## 📁 Project structure
 
 ```text
 DeepTrace-AI/
 ├── api/                            # FastAPI gateway
 │   ├── main.py                     # API routes, ensemble logic, authentication
-│   ├── database.py                 # SQLAlchemy models (analysis history)
+│   ├── database.py                 # SQLAlchemy models and analysis history
 │   └── meta_model_artifacts/       # Deployed meta-learner weights
 │
 ├── sdk/                            # Shared model SDK
@@ -384,47 +386,181 @@ DeepTrace-AI/
 
 ---
 
-## UI Preview
+## ⚙️ Local setup
 
-\<div align="center">   \<img src="docs/images/login.png" alt="DeepTrace-AI Login" width="45%">   \<img src="docs/images/dashboard_2.png" alt="DeepTrace-AI Analysis Dashboard" width="45%">   \<img src="docs/images/dashboard_3.png" alt="DeepTrace-AI Detection Results" width="45%"> \</div>
+### Prerequisites
+
+- Git
+- Docker and Docker Compose
+- Python 3.9
+- A system capable of running the configured Docker services
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/siddharthksah/DeepSafe.git
+cd DeepSafe
+```
+
+### 2. Start the application
+
+```bash
+make start
+```
+
+The Makefile coordinates the application services.
+
+### 3. Access the dashboard
+
+Open:
+
+```text
+http://localhost:8888
+```
+
+### 4. Access API documentation
+
+Open:
+
+```text
+http://localhost:8000/docs
+```
+
+> **Note**
+>
+> The original source repository is still hosted at `siddharthksah/DeepSafe`. The project name and documentation presentation have been updated to DeepTrace-AI; the repository URL and internal configuration names remain unchanged until the underlying project is renamed.
 
 ---
 
-## Security and Limitations
+## 🧪 Usage workflow
 
-- Detection results are based on the predictions of the integrated models and the selected ensemble strategy.
-- Confidence scores represent model outputs and should not be interpreted as guaranteed proof that media is authentic or manipulated.
-- Detection performance can vary across generators, media types, and unseen manipulation techniques.
-- The benchmark results describe the evaluated dataset and should not be treated as a guarantee of real-world detection accuracy.
+### 🔍 1. Access the platform
+
+- Start the application using `make start`.
+- Open the web dashboard.
+- Use the available interface to submit media for analysis.
+
+### 🖼️ 2. Submit media for detection
+
+- Select the media you want to analyze.
+- Submit the request through the dashboard or API.
+- The gateway routes the request to the corresponding registered model services.
+
+### 🧠 3. Combine model predictions
+
+Select an available ensemble strategy:
+
+- Voting
+- Average
+- Stacking
+
+The gateway combines the individual model predictions according to the selected method.
+
+### 📊 4. Review detection results
+
+The API response includes:
+
+- Overall verdict
+- Confidence in the verdict
+- Ensemble score
+- Ensemble method used
+- Individual model results
+
+### ➕ 5. Integrate a new detection model
+
+Register a model through the Makefile:
+
+```bash
+make add-model NAME=my_detector MEDIA_TYPE=image PORT=5008
+```
+
+Implement its inference logic in:
+
+```text
+models/image/my_detector/detector.py
+```
+
+Then build and start services and retrain the ensemble:
+
+```bash
+make start
+make retrain MEDIA_TYPE=image
+```
+
+See the complete [Adding a Model Guide](docs/adding-a-model.md).
 
 ---
 
-## Contributing
+## 🔒 Security & implementation boundaries
+
+### What the platform provides
+
+- Independent Docker containers for detection models.
+- Centralized request orchestration through FastAPI.
+- Health-check endpoints for model services.
+- Multiple ensemble strategies for combining predictions.
+- JWT-based authentication endpoints.
+- A model SDK with shared serving functionality.
+- A benchmark dataset for evaluating detection performance.
+
+### Important limitations
+
+- **Detection accuracy:** Model performance varies across media types, AI generators, and manipulation techniques.
+- **False predictions:** A detection result is not guaranteed to be correct. Confidence scores should not be interpreted as certainty.
+- **Model coverage:** The active model list does not represent every available deepfake detection technique.
+- **Benchmark limitations:** Reported benchmark performance reflects the evaluated dataset and does not guarantee real-world performance.
+- **Model security:** Model weights and external model dependencies should be reviewed before deployment.
+- **API security:** Authentication, authorization, input validation, and rate limiting should be reviewed before exposing the service publicly.
+- **Deployment security:** Docker services, secrets, and network configurations require appropriate production hardening.
+
+---
+
+## 🧭 Production roadmap
+
+Potential areas for further development include:
+
+- Expand the active detection model collection.
+- Integrate additional audio and video detection models.
+- Improve generalization across newly released AI generators.
+- Expand benchmark evaluation and model comparison.
+- Improve ensemble optimization and model selection.
+- Strengthen API security and access controls.
+- Improve monitoring and service observability.
+- Optimize model inference and container resource usage.
+- Add broader automated integration and performance testing.
+
+---
+
+## 🤝 Contributing
 
 Contributions are welcome.
 
-Before contributing, please review:
+1. Fork the repository.
+2. Create a feature branch:
 
-- [Contributing Guidelines](CONTRIBUTING.md)
-- [Code of Conduct](CODE_OF_CONDUCT.md)
+   ```bash
+   git checkout -b feature/your-feature
+   ```
 
-One of the easiest ways to contribute is by integrating a new detection model.
+3. Implement your changes.
+4. Test the affected functionality.
+5. Commit your changes:
 
-See the [Adding a Model Guide](docs/adding-a-model.md) for instructions.
+   ```bash
+   git commit -m "Add your feature"
+   ```
+
+6. Push your branch and open a pull request.
+
+One of the most useful contributions is integrating a new detection model.
+
+See [docs/adding-a-model.md](docs/adding-a-model.md) for the model integration guide.
 
 ---
 
-## License
+## 📚 Credits, research & license
 
-DeepTrace-AI is distributed under the **MIT License**.
-
-See the [LICENSE](LICENSE) file for details.
-
----
-
-## Credits and Acknowledgements
-
-DeepTrace-AI integrates open-source research and detection models from the following projects:
+DeepTrace-AI integrates open-source research and detection approaches from:
 
 - **NPR Deepfake** — Chuangchuang Tan et al. ([GitHub](https://github.com/chuangchuangtan/NPR-DeepfakeDetection))
 - **UniversalFakeDetect** — Utkarsh Ojha, Yuheng Li, Yong Jae Lee ([GitHub](https://github.com/WisconsinAIVision/UniversalFakeDetect))
@@ -433,9 +569,11 @@ DeepTrace-AI integrates open-source research and detection models from the follo
 
 We acknowledge the researchers and open-source communities whose work contributes to deepfake detection research.
 
----
+**License:** MIT License.
 
-## Citation
+See the [LICENSE](LICENSE) file for details.
+
+### Citation
 
 ```bibtex
 @misc{deepsafe,
@@ -449,6 +587,14 @@ We acknowledge the researchers and open-source communities whose work contribute
 
 ---
 
-## Developer
+## 👩‍💻 Developer
 
 **Aliza Malik**
+
+DeepTrace-AI — Deepfake Detection Platform
+
+---
+
+⭐ If you find this project useful, consider starring the repository.
+
+**Built with Python, React, FastAPI, Docker, and machine learning.**
